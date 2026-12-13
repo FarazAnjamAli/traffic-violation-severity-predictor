@@ -1,0 +1,61 @@
+{
+  "task": "car",
+  "model": "cnn",
+  "img": 160,
+  "seed": 42,
+  "lr": 0.001,
+  "classes": [
+    "minor",
+    "moderate",
+    "severe"
+  ],
+  "train_counts": [
+    363,
+    368,
+    387
+  ],
+  "test_n": 239,
+  "test_accuracy": 0.5271966527196653,
+  "test_macro_f1": 0.5250358802990381,
+  "per_class": {
+    "minor": {
+      "precision": 0.6666666666666666,
+      "recall": 0.5641025641025641,
+      "f1-score": 0.6111111111111112,
+      "support": 78.0
+    },
+    "moderate": {
+      "precision": 0.3918918918918919,
+      "recall": 0.3717948717948718,
+      "f1-score": 0.3815789473684211,
+      "support": 78.0
+    },
+    "severe": {
+      "precision": 0.5353535353535354,
+      "recall": 0.6385542168674698,
+      "f1-score": 0.5824175824175825,
+      "support": 83.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      44,
+      21,
+      13
+    ],
+    [
+      16,
+      29,
+      33
+    ],
+    [
+      6,
+      24,
+      53
+    ]
+  ],
+  "params": 1175907,
+  "epochs_run": 22,
+  "best_val_loss": 0.8061038255691528,
+  "train_seconds": 139.7
+}

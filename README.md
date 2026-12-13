@@ -55,6 +55,7 @@ traffic-violation-severity-predictor/
 │   ├── train.py            trains + evaluates one model:  --task helmet|car  --model cnn|mobilenet|resnet
 │   └── alert.py            alert rules + command-line demo that runs both trained models
 ├── results/
+│   ├── <task>_<model>/     per run: curves.png, history.json, metrics.json (6 final runs)
 │   ├── metrics_final.json  all test numbers (accuracy, F1, per-class scores, confusion matrices)
 │   ├── prep_report.json    every count from data cleaning and splitting
 │   └── alert_demo_resnet.txt
@@ -189,13 +190,28 @@ out 5 x 5 x 1280, GAP → 1280).
 ```mermaid
 flowchart LR
     S["Single stage<br/>all layers trainable from epoch 1<br/>(pretrained BatchNorm kept in inference mode)"] --> O["Adam<br/>lr 1e-3 (CNN) / 1e-4 (pretrained)<br/>batch 32, ≤ 40 epochs<br/>class weights for imbalance"]
-    O --> CB["Reduce LR on plateau (x0.5, patience 3)<br/>Early stopping on val loss<br/>(patience 10, not before epoch 10)<br/>restore the best epoch"]
+    O --> CB["Reduce LR on plateau (x0.5, patience 3)<br/>Early stopping on val loss<br/>(patience 10, active from epoch 11)<br/>if it stops: restore its best epoch"]
 ```
 
-| Model | Epochs run | Training time (T4) |
-|---|---|---|
-| Helmet: CNN / MobileNetV2 / ResNet50 | 22 / 40 / 40 | 88 s / 159 s / 316 s |
-| Severity: CNN / MobileNetV2 / ResNet50 | 22 / 40 / 24 | 140 s / 251 s / 323 s |
+| Model | Epochs run | Weights used (epoch) | Training time (T4) |
+|---|---|---|---|
+| Helmet: CNN / MobileNetV2 / ResNet50 | 22 / 40 / 40 | 12 / 40 / 40 | 88 s / 159 s / 316 s |
+| Severity: CNN / MobileNetV2 / ResNet50 | 22 / 40 / 24 | 12 / 40 / 14 | 140 s / 251 s / 323 s |
+
+Runs that stopped early use the epoch with the lowest validation loss after the warm-up; runs that reached
+40 epochs keep their final weights (Keras restores the best weights only when early stopping fires).
+
+### Training curves
+
+![Training curves](assets/training_curves.png)
+
+- **Helmet:** both pretrained models reach ~95% validation accuracy within a few epochs; the scratch CNN climbs
+  slowly and is noisy.
+- **Severity:** all models **over-fit**: training accuracy goes to 0.95-1.0 while validation stays at 0.60-0.70.
+  ResNet50's validation accuracy peaks around epoch 2 (~0.70) and stays flat; MobileNetV2 is still improving at
+  epoch 40, so it may gain from longer training.
+
+Per-run files (`curves.png`, `history.json`, `metrics.json`) are in `results/<task>_<model>/`.
 
 ### A bug we found and fixed
 
@@ -350,6 +366,7 @@ illustration with attribution).
 - **Mixed riders.** The helmet data includes bicyclists as well as motorcyclists.
 - **No detector.** The system classifies given head crops and car images; a real deployment would first need a
   person / vehicle detector to find them in a camera frame.
-- **No training-curve plots here.** Each run saved `curves.png` and `history.json` to the Kaggle notebook output;
-  they are not in this repository.
+- **Over-fitting on severity.** Training accuracy reaches ~1.0 while validation stays at 0.6-0.7 (see the curves);
+  more data or stronger regularisation would help more than more epochs.
+- **Trained models not included.** The `model.keras` files (up to ~95 MB each) stay in the Kaggle notebook output.
 - **One seed.** Each model was trained once (seed 42); repeated runs would give error bars.

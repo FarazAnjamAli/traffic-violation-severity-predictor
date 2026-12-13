@@ -1,0 +1,61 @@
+{
+  "task": "car",
+  "model": "mobilenet",
+  "img": 160,
+  "seed": 42,
+  "lr": 0.0001,
+  "classes": [
+    "minor",
+    "moderate",
+    "severe"
+  ],
+  "train_counts": [
+    363,
+    368,
+    387
+  ],
+  "test_n": 239,
+  "test_accuracy": 0.5606694560669456,
+  "test_macro_f1": 0.5454429484280231,
+  "per_class": {
+    "minor": {
+      "precision": 0.5528455284552846,
+      "recall": 0.8717948717948718,
+      "f1-score": 0.6766169154228856,
+      "support": 78.0
+    },
+    "moderate": {
+      "precision": 0.4153846153846154,
+      "recall": 0.34615384615384615,
+      "f1-score": 0.3776223776223776,
+      "support": 78.0
+    },
+    "severe": {
+      "precision": 0.7647058823529411,
+      "recall": 0.46987951807228917,
+      "f1-score": 0.582089552238806,
+      "support": 83.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      68,
+      10,
+      0
+    ],
+    [
+      39,
+      27,
+      12
+    ],
+    [
+      16,
+      28,
+      39
+    ]
+  ],
+  "params": 2261827,
+  "epochs_run": 40,
+  "best_val_loss": 0.9178398251533508,
+  "train_seconds": 250.7
+}
