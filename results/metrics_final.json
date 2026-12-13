@@ -1,0 +1,27 @@
+{
+  "note": "Test-set results, fixed training script (BatchNorm momentum 0.9, early stopping from epoch 10). Seed 42, 160x160 input, Kaggle T4 GPU.",
+  "helmet": {
+    "classes": ["helmet", "no_helmet"], "test_n": 122,
+    "cnn":       {"accuracy": 0.7622950819672131, "macro_f1": 0.7248619643829224, "confusion_matrix": [[69, 20], [9, 24]], "params": 1175650, "epochs_run": 22, "train_seconds": 87.9,
+                  "per_class": {"helmet": {"precision": 0.8846, "recall": 0.7753, "f1": 0.8263}, "no_helmet": {"precision": 0.5455, "recall": 0.7273, "f1": 0.6234}}},
+    "mobilenet": {"accuracy": 0.9590163934426229, "macro_f1": 0.9475719810915342, "confusion_matrix": [[87, 2], [3, 30]], "params": 2260546, "epochs_run": 40, "train_seconds": 158.8,
+                  "per_class": {"helmet": {"precision": 0.9667, "recall": 0.9775, "f1": 0.9721}, "no_helmet": {"precision": 0.9375, "recall": 0.9091, "f1": 0.9231}}},
+    "resnet":    {"accuracy": 0.9590163934426229, "macro_f1": 0.9485622733788683, "confusion_matrix": [[86, 3], [2, 31]], "params": 23591810, "epochs_run": 40, "train_seconds": 316.0,
+                  "per_class": {"helmet": {"precision": 0.9773, "recall": 0.9663, "f1": 0.9718}, "no_helmet": {"precision": 0.9118, "recall": 0.9394, "f1": 0.9254}}}
+  },
+  "car_damage": {
+    "classes": ["minor", "moderate", "severe"], "test_n": 239,
+    "cnn":       {"accuracy": 0.5271966527196653, "macro_f1": 0.5250358802990381, "confusion_matrix": [[44, 21, 13], [16, 29, 33], [6, 24, 53]], "params": 1175907, "epochs_run": 22, "train_seconds": 139.7,
+                  "per_class": {"minor": {"precision": 0.6667, "recall": 0.5641, "f1": 0.6111}, "moderate": {"precision": 0.3919, "recall": 0.3718, "f1": 0.3816}, "severe": {"precision": 0.5354, "recall": 0.6386, "f1": 0.5824}}},
+    "mobilenet": {"accuracy": 0.5606694560669456, "macro_f1": 0.5454429484280231, "confusion_matrix": [[68, 10, 0], [39, 27, 12], [16, 28, 39]], "params": 2261827, "epochs_run": 40, "train_seconds": 250.7,
+                  "per_class": {"minor": {"precision": 0.5528, "recall": 0.8718, "f1": 0.6766}, "moderate": {"precision": 0.4154, "recall": 0.3462, "f1": 0.3776}, "severe": {"precision": 0.7647, "recall": 0.4699, "f1": 0.5821}}},
+    "resnet":    {"accuracy": 0.6359832635983264, "macro_f1": 0.6322566004679264, "confusion_matrix": [[58, 16, 4], [22, 37, 19], [6, 20, 57]], "params": 23593859, "epochs_run": 24, "train_seconds": 322.5,
+                  "per_class": {"minor": {"precision": 0.6744, "recall": 0.7436, "f1": 0.7073}, "moderate": {"precision": 0.5068, "recall": 0.4744, "f1": 0.4901}, "severe": {"precision": 0.7125, "recall": 0.6867, "f1": 0.6994}}}
+  },
+  "first_run_bug": {
+    "description": "Original script (BatchNorm momentum 0.99, early stopping patience 7 from epoch 1). CNNs collapsed to one class.",
+    "helmet_cnn": {"accuracy": 0.2705, "confusion_matrix": [[0, 89], [0, 33]]},
+    "car_cnn": {"accuracy": 0.3264, "confusion_matrix": [[78, 0, 0], [78, 0, 0], [83, 0, 0]]},
+    "car_mobilenet": {"accuracy": 0.3556, "confusion_matrix": [[78, 0, 0], [72, 2, 4], [73, 5, 5]]}
+  }
+}

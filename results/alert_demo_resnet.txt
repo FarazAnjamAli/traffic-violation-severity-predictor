@@ -1,0 +1,7 @@
+ResNet50 alert demo (6 random test pairs: one helmet crop + one car image each)
+true no_helmet/severe   | pred no_helmet (1.00) / moderate (1.00) | ALERT HIGH: no helmet detected (100%); moderate damage (100%) -> issue violation notice, send patrol / assess injuries
+true no_helmet/moderate | pred no_helmet (1.00) / severe (0.77) | ALERT CRITICAL: no helmet detected (100%); severe damage (77%) -> issue violation notice, dispatch emergency response
+true no_helmet/minor    | pred no_helmet (1.00) / moderate (1.00) | ALERT HIGH: no helmet detected (100%); moderate damage (100%) -> issue violation notice, send patrol / assess injuries
+true helmet   /severe   | pred no_helmet (0.94) / moderate (0.47) | ALERT WARNING: no helmet detected (94%) -> issue violation notice
+true helmet   /moderate | pred helmet (1.00) / moderate (1.00) | ALERT MEDIUM: moderate damage (100%) -> log incident for inspection
+true helmet   /minor    | pred helmet (1.00) / moderate (0.53) | ALERT MEDIUM: moderate damage (53%) -> log incident for inspection

@@ -1,0 +1,11 @@
+# datasets and generated data (not redistributed)
+images/
+annotations/
+data3a/
+prepared/
+*.zip
+# training outputs
+results/*/model.keras
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
