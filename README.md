@@ -19,7 +19,8 @@ Each model is built **three ways**, so the approaches can be compared on exactly
 - **ResNet50** (main pretrained model): pretrained on ImageNet, fine-tuned in a single stage.
 - **MobileNetV2** (extra comparison): a lighter ImageNet model, fine-tuned the same way.
 
-Everything was trained on Kaggle (TensorFlow / Keras, GPU T4 x2).
+Everything was trained on Kaggle (TensorFlow / Keras, GPU T4 x2). The notebook in `notebooks/` is the
+executed version, with all its outputs.
 
 ---
 
@@ -47,6 +48,8 @@ Chance level is 50% (helmet) and 33% (severity).
 traffic-violation-severity-predictor/
 ├── README.md
 ├── requirements.txt
+├── notebooks/
+│   └── kaggle_run.ipynb    the executed Kaggle notebook: every training run, the bug fix, both alert demos
 ├── code/
 │   ├── prepare_data.py     cleans both datasets and builds leakage-free train / val / test splits
 │   ├── train.py            trains + evaluates one model:  --task helmet|car  --model cnn|mobilenet|resnet
@@ -55,7 +58,7 @@ traffic-violation-severity-predictor/
 │   ├── metrics_final.json  all test numbers (accuracy, F1, per-class scores, confusion matrices)
 │   ├── prep_report.json    every count from data cleaning and splitting
 │   └── alert_demo_resnet.txt
-└── assets/                 figures used in this README
+└── assets/                 figures used in this README (incl. both alert-demo image grids)
 ```
 
 The datasets are **not** included (licences; see [Datasets](#datasets)). `prepare_data.py` rebuilds everything from
@@ -272,6 +275,10 @@ Demo with the ResNet50 models on 6 random test pairs (`results/alert_demo_resnet
 | helmet / moderate | helmet 1.00 / moderate 1.00 | MEDIUM |
 | helmet / minor | helmet 1.00 / moderate 0.53 | MEDIUM |
 
+![Alert demo with ResNet50](assets/alert_demo_resnet.png)
+
+The same six pairs with the MobileNetV2 models: [`assets/alert_demo_mobilenet.png`](assets/alert_demo_mobilenet.png).
+
 Six pairs are only an illustration (the full test set is the real measure). They do show two typical failure modes:
 severity mistakes move the alert one level up or down, and ResNet50 is often **over-confident** (1.00) even when
 wrong; a reflective helmet was read as "no helmet" with 0.94 confidence.
@@ -281,6 +288,9 @@ wrong; a reflective helmet was read as "no helmet" with 0.94 confidence.
 ## How to run
 
 ### On Kaggle (as we did)
+
+The full run, in order, is in [`notebooks/kaggle_run.ipynb`](notebooks/kaggle_run.ipynb). To reproduce it:
+
 
 1. Download both datasets and run `python code/prepare_data.py` with `images/`, `annotations/` (Helmet Detection)
    and `data3a/` (Car Damage Severity) next to the `code/` folder. It writes `prepared/`.
@@ -322,7 +332,10 @@ A GPU is strongly recommended; ResNet50 on a CPU is slow.
 | [Helmet Detection](https://www.kaggle.com/datasets/andrewmvd/helmet-detection) | Larxel (andrewmvd) | CC0: Public Domain | Model 1 |
 | [Car Damage Severity Dataset](https://www.kaggle.com/datasets/prajwalbhamere/car-damage-severity-dataset) | Prajwal Bhamere | CC BY-NC-SA 4.0 | Model 2 |
 
-Images are not redistributed here. Download them from Kaggle.
+The datasets are not redistributed here; download them from Kaggle. The only dataset images in this repository
+are the small example grids in `assets/` and in the notebook output (helmet crops: public domain; car photos:
+© their original owners via the Car Damage Severity Dataset, CC BY-NC-SA 4.0, shown for non-commercial
+illustration with attribution).
 
 ---
 
@@ -337,4 +350,6 @@ Images are not redistributed here. Download them from Kaggle.
 - **Mixed riders.** The helmet data includes bicyclists as well as motorcyclists.
 - **No detector.** The system classifies given head crops and car images; a real deployment would first need a
   person / vehicle detector to find them in a camera frame.
+- **No training-curve plots here.** Each run saved `curves.png` and `history.json` to the Kaggle notebook output;
+  they are not in this repository.
 - **One seed.** Each model was trained once (seed 42); repeated runs would give error bars.
