@@ -1,13 +1,12 @@
 """Train + evaluate one model on one task.
 
   python train.py --task helmet --model cnn
-  python train.py --task helmet --model mobilenet
+  python train.py --task helmet --model resnet
   python train.py --task car    --model cnn
-  python train.py --task car    --model mobilenet
+  python train.py --task car    --model resnet
 
 --model cnn        : small CNN trained from scratch
---model resnet     : ImageNet ResNet50, fine-tuned the same way as MobileNetV2
---model mobilenet  : ImageNet MobileNetV2 fine-tuned in ONE stage (all layers trainable, one LR,
+--model resnet     : ImageNet ResNet50 fine-tuned in ONE stage (all layers trainable, one LR,
                      BatchNorm layers kept in inference mode), no freeze/unfreeze schedule.
 Data comes from ../prepared (made by prepare_data.py); pass --data to point elsewhere (e.g. Kaggle).
 """
@@ -19,13 +18,13 @@ from sklearn.metrics import classification_report, confusion_matrix, f1_score
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--task", choices=["helmet", "car"], required=True)
-ap.add_argument("--model", choices=["cnn", "mobilenet", "resnet"], required=True)
+ap.add_argument("--model", choices=["cnn", "resnet"], required=True)
 ap.add_argument("--data", default=str(Path(__file__).resolve().parent.parent / "prepared"))
 ap.add_argument("--out", default=str(Path(__file__).resolve().parent.parent / "results"))
 ap.add_argument("--img", type=int, default=160)
 ap.add_argument("--batch", type=int, default=32)
 ap.add_argument("--epochs", type=int, default=40)
-ap.add_argument("--lr", type=float, default=None, help="default: 1e-3 cnn, 1e-4 mobilenet")
+ap.add_argument("--lr", type=float, default=None, help="default: 1e-3 cnn, 1e-4 resnet")
 ap.add_argument("--seed", type=int, default=42)
 ap.add_argument("--no-pretrained", action="store_true", help="smoke tests only (no ImageNet download)")
 ap.add_argument("--smoke", action="store_true", help="1 epoch, a few batches")
@@ -77,20 +76,6 @@ def build_cnn():
     return tf.keras.Model(inp, L.Dense(n_cls, activation="softmax")(x), name="cnn_scratch")
 
 
-def build_mobilenet():
-    L = tf.keras.layers
-    base = tf.keras.applications.MobileNetV2(
-        (a.img, a.img, 3), include_top=False, weights=None if a.no_pretrained else "imagenet")
-    base.trainable = True  # single stage: everything trainable from the start
-    inp = tf.keras.Input((a.img, a.img, 3))
-    x = augment(inp)
-    x = tf.keras.applications.mobilenet_v2.preprocess_input(x)
-    x = base(x, training=False)  # BatchNorm stays in inference mode
-    x = L.GlobalAveragePooling2D()(x)
-    x = L.Dropout(0.2)(x)
-    return tf.keras.Model(inp, L.Dense(n_cls, activation="softmax")(x), name="mobilenetv2_ft")
-
-
 def build_resnet():
     L = tf.keras.layers
     base = tf.keras.applications.ResNet50(
@@ -105,7 +90,7 @@ def build_resnet():
     return tf.keras.Model(inp, L.Dense(n_cls, activation="softmax")(x), name="resnet50_ft")
 
 
-model = {"cnn": build_cnn, "mobilenet": build_mobilenet, "resnet": build_resnet}[a.model]()
+model = {"cnn": build_cnn, "resnet": build_resnet}[a.model]()
 lr = a.lr or (1e-3 if a.model == "cnn" else 1e-4)
 model.compile(tf.keras.optimizers.Adam(lr), "sparse_categorical_crossentropy", metrics=["accuracy"])
 cbs = [tf.keras.callbacks.EarlyStopping("val_loss", patience=10, restore_best_weights=True, start_from_epoch=10),

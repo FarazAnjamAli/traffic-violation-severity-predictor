@@ -2,8 +2,8 @@
 
 make_alert() is pure Python (no TensorFlow) so it can be unit-tested; the CLI runs both trained
 models on an image pair:
-  python alert.py --helmet-model results/helmet_mobilenet/model.keras --helmet-img crop.png \
-                  --car-model results/car_mobilenet/model.keras --car-img car.jpg
+  python alert.py --helmet-model results/helmet_resnet/model.keras --helmet-img crop.png \
+                  --car-model results/car_resnet/model.keras --car-img car.jpg
 """
 import argparse, json
 
