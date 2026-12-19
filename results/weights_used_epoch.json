@@ -1,0 +1,6 @@
+{
+ "helmet_cnn": 19,
+ "helmet_resnet": 40,
+ "car_cnn": 15,
+ "car_resnet": 14
+}
